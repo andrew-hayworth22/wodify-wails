@@ -30,7 +30,7 @@
         <img src={logo} alt="" class="mx-auto h-auto w-40" />
         <h1 class="mt-8 text-center text-2xl font-semibold text-gray-900 dark:text-white">Welcome to Wodify</h1>
         <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
-            Enter your Wodify API key to get started. It's stored securely in your system keychain.
+            Enter your Wodify API key to get started.
         </p>
 
         <form class="mt-6 space-y-4" onsubmit={submit}>

@@ -8,8 +8,13 @@ import (
 	"time"
 
 	"github.com/andrew-hayworth22/wodify-go"
+	"github.com/andrew-hayworth22/wodify-go/customers"
+	"github.com/andrew-hayworth22/wodify-go/models"
 	"github.com/andrew-hayworth22/wodify-go/utils"
 )
+
+// locationPageSize is the number of locations that are pulled per-request when syncing account data.
+const locationPageSize = 100
 
 // ClientOptions configures the underlying Wodify HTTP client.
 type ClientOptions struct {
@@ -30,6 +35,7 @@ type Session struct {
 	token          string
 	wc             *wodify.Client
 	onUnauthorized func()
+	account        *Account
 }
 
 // New builds a new Wodify session using the given options.
@@ -60,6 +66,7 @@ func (s *Session) HasToken() bool {
 	return s.token != ""
 }
 
+// SetToken sets the session's API token and saves it to the keyring
 func (s *Session) SetToken(ctx context.Context, token string) error {
 	token = strings.TrimSpace(token)
 	if token == "" {
@@ -82,13 +89,17 @@ func (s *Session) SetToken(ctx context.Context, token string) error {
 		return e
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.opts != opts {
+		if wc, err = newClient(token, s.opts); err != nil {
+			return toError(err)
+		}
+	}
 	if err := setToken(token); err != nil {
 		return toError(err)
 	}
-
-	s.mu.Lock()
-	s.token, s.wc = token, wc
-	s.mu.Unlock()
+	s.token, s.wc, s.account = token, wc, nil
 	return nil
 }
 
@@ -98,6 +109,7 @@ func (s *Session) SetClientOptions(opts ClientOptions) error {
 	defer s.mu.Unlock()
 
 	s.opts = opts
+	s.account = nil
 	if s.token == "" {
 		return nil
 	}
@@ -113,9 +125,48 @@ func (s *Session) SetClientOptions(opts ClientOptions) error {
 // Clear removes the token from memory and the keyring.
 func (s *Session) Clear() error {
 	s.mu.Lock()
-	s.token, s.wc = "", nil
-	s.mu.Unlock()
+	defer s.mu.Unlock()
+	s.token, s.wc, s.account = "", nil, nil
 	return deleteToken()
+}
+
+// Account returns the customer and their locations, fetching them on first use and
+// caching them until the token or client options change.
+func (s *Session) Account(ctx context.Context) (*Account, error) {
+	s.mu.RLock()
+	acct := s.account
+	s.mu.RUnlock()
+	if acct != nil {
+		return acct, nil
+	}
+
+	return Call(ctx, s, func(ctx context.Context, wc *wodify.Client) (*Account, error) {
+		locs, err := listAllLocations(ctx, wc)
+		if err != nil {
+			return nil, err
+		}
+		if len(locs) == 0 {
+			return nil, &Error{Type: ErrNotFound, Message: "No locations for this account."}
+		}
+
+		customerID := locs[0].CustomerID
+		customer, err := wc.Customers.GetCustomer(ctx, customerID)
+		if err != nil {
+			return nil, err
+		}
+
+		acct := &Account{
+			Customer:  *customer,
+			Locations: locs,
+		}
+
+		s.mu.Lock()
+		if s.wc == wc {
+			s.account = acct
+		}
+		s.mu.Unlock()
+		return acct, nil
+	})
 }
 
 // current returns the active Wodify API client.
@@ -127,11 +178,15 @@ func (s *Session) current() *wodify.Client {
 
 // expire clears session after an unauthorized response if the client is the same.
 func (s *Session) expire(wc *wodify.Client) {
+	s.mu.Lock()
 	if s.wc != wc {
+		s.mu.Unlock()
 		return
 	}
+	s.token, s.wc, s.account = "", nil, nil
+	_ = deleteToken()
+	s.mu.Unlock()
 
-	_ = s.Clear()
 	if s.onUnauthorized != nil {
 		s.onUnauthorized()
 	}
@@ -156,4 +211,21 @@ func validateClient(ctx context.Context, wc *wodify.Client) error {
 		wodify.SortAscending(utils.GenderFieldID),
 	))
 	return err
+}
+
+// listAllLocations pages through and collects all the customer's location
+func listAllLocations(ctx context.Context, wc *wodify.Client) ([]models.Location, error) {
+	var locs []models.Location
+	for page := 1; ; page++ {
+		res, err := wc.Customers.ListLocations(ctx, customers.NewLocationListRequest(
+			wodify.NewPaginationRequest(page, locationPageSize),
+		))
+		if err != nil {
+			return nil, err
+		}
+		locs = append(locs, res.Locations...)
+		if !res.Pagination.HasMore {
+			return locs, nil
+		}
+	}
 }

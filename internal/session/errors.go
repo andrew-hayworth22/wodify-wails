@@ -72,6 +72,7 @@ func toError(err error) *Error {
 		if e.Message == "" {
 			e.Message = defaultMessage(e.Type)
 		}
+		return e
 	}
 
 	return &Error{

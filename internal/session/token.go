@@ -12,6 +12,7 @@ const (
 	keyringUser    = "session-token"
 )
 
+// getToken fetches the API token from the keyring
 func getToken() (string, error) {
 	tok, err := keyring.Get(keyringService, keyringUser)
 	if errors.Is(err, keyring.ErrNotFound) {
@@ -23,6 +24,7 @@ func getToken() (string, error) {
 	return tok, err
 }
 
+// setToken sets the API token in the keyring
 func setToken(token string) error {
 	if err := keyring.Set(keyringService, keyringUser, token); err != nil {
 		return fmt.Errorf("writing token to keyring: %w", err)
@@ -30,6 +32,7 @@ func setToken(token string) error {
 	return nil
 }
 
+// deleteToken removes the API token from the keyring
 func deleteToken() error {
 	// A missing entry is already the desired state.
 	err := keyring.Delete(keyringService, keyringUser)
