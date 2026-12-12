@@ -18,6 +18,10 @@ export function HasAPIToken() {
   return window['go']['app']['App']['HasAPIToken']();
 }
 
+export function ListClients(arg1, arg2) {
+  return window['go']['app']['App']['ListClients'](arg1, arg2);
+}
+
 export function SaveConfig() {
   return window['go']['app']['App']['SaveConfig']();
 }

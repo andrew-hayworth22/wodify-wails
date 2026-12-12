@@ -18,11 +18,9 @@ func main() {
 	a := app.New()
 
 	err := wails.Run(&options.App{
-		Title:  "Wodify",
-		Width:  1024,
-		Height: 768,
-		// The frontend shows the window once the theme is applied, avoiding a
-		// background flash. App.Startup has a fallback in case it never does.
+		Title:       "Wodify",
+		Width:       1024,
+		Height:      768,
 		StartHidden: true,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
@@ -30,7 +28,7 @@ func main() {
 		BackgroundColour: &options.RGBA{R: 27, G: 38, B: 54, A: 1},
 		Mac:              &mac.Options{},
 		OnStartup:        a.Startup,
-		Bind: []interface{}{
+		Bind: []any{
 			a,
 		},
 	})

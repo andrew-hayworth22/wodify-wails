@@ -197,6 +197,7 @@ func newClient(token string, opts ClientOptions) (*wodify.Client, error) {
 	o := []wodify.Option{
 		wodify.WithAPIKey(token),
 		wodify.WithBaseURL(opts.BaseURL),
+		wodify.WithTimeout(opts.Timeout),
 	}
 	if opts.Timeout > 0 {
 		o = append(o, wodify.WithTimeout(opts.Timeout))
