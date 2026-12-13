@@ -4,16 +4,19 @@
     import { config } from '#lib/stores/config.ts';
     import { WindowShow } from '../../wailsjs/runtime';
     import logo from '../assets/images/appicon.png';
+    import { mark } from '#lib/bench.ts';
 
     let { children } = $props();
-
-    const SPLASH_MIN_MS = 3000;
 
     const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     let systemDark = $state(systemDarkQuery.matches);
     let configLoaded = $state(false);
 
     onMount(() => {
+        // timeOrigin is when the webview started navigating to the app.
+        mark('nav_start', performance.timeOrigin);
+        mark('app_mounted');
+
         const onChange = (e: MediaQueryListEvent) => (systemDark = e.matches);
         systemDarkQuery.addEventListener('change', onChange);
 

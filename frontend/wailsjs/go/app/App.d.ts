@@ -4,6 +4,8 @@ import {session} from '../models';
 import {config} from '../models';
 import {clients} from '../models';
 
+export function BenchMark(arg1:string,arg2:number):Promise<void>;
+
 export function GetAccount():Promise<session.Account>;
 
 export function GetConfig():Promise<config.Config>;

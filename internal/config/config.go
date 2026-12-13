@@ -31,7 +31,7 @@ const (
 func defaultConfig() *Config {
 	return &Config{
 		Theme:   ThemeSystem,
-		BaseURL: "https://devapi.wodify.com/v1",
+		BaseURL: "https://api.wodify.com/v1",
 	}
 }
 

@@ -3,6 +3,8 @@
     import type { clients } from "../../../wailsjs/go/models";
     import Alert from "../../components/Alert.svelte";
     import Pagination from "../../components/Pagination.svelte";
+    import { tick } from "svelte";
+    import { mark } from "#lib/bench.ts";
 
     let page = $state(1)
     let pageSize = $state(25)
@@ -25,6 +27,9 @@
                 if (stale) return;
                 items = resp.clients ?? [];
                 hasMore = resp.pagination.has_more;
+                mark('api_end');
+                // Once the rows are in the DOM: the same point the web benchmark waits for.
+                if (items.length > 0) tick().then(() => mark('first_render'));
             })
             .catch((err) => {
                 if (!stale) error = String(err);
