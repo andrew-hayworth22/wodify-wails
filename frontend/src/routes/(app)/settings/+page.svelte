@@ -4,6 +4,7 @@
     import { config, type Theme } from '#lib/stores/config.ts';
     import { config as ConfigModels } from '../../../../wailsjs/go/models';
     import { SignOut } from '../../../../wailsjs/go/app/App';
+    import Alert from '../../../components/Alert.svelte';
     import Button from '../../../components/Button.svelte';
     import Input from '../../../components/Input.svelte';
 
@@ -93,7 +94,7 @@
         </div>
 
         {#if error}
-            <p class="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>
+            <Alert>{error}</Alert>
         {/if}
 
         <div class="flex items-center gap-3">

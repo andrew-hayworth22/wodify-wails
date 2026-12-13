@@ -18,10 +18,9 @@
         systemDarkQuery.addEventListener('change', onChange);
 
         tick().then(WindowShow);
-        Promise.all([
-            config.load().catch((err) => console.error('loading config:', err)),
-            new Promise((resolve) => setTimeout(resolve, SPLASH_MIN_MS)),
-        ]).then(() => (configLoaded = true));
+        config.load()
+            .catch((err) => console.error('loading config:', err))
+            .finally(() => (configLoaded = true));
 
         return () => systemDarkQuery.removeEventListener('change', onChange);
     })

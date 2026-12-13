@@ -1,6 +1,7 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
     import { SetAPIToken } from '../../../wailsjs/go/app/App';
+    import Alert from '../../components/Alert.svelte';
     import Button from '../../components/Button.svelte';
     import Input from '../../components/Input.svelte';
     import logo from '../../assets/images/appicon.png';
@@ -48,7 +49,7 @@
             </div>
 
             {#if error}
-                <p class="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>
+                <Alert>{error}</Alert>
             {/if}
 
             <Button type="submit" class="w-full" disabled={saving || token.trim() === ''}>

@@ -1,9 +1,8 @@
 <script lang="ts">
     import { ListClients } from "../../../wailsjs/go/app/App";
     import type { clients } from "../../../wailsjs/go/models";
-    import Button from "../../components/Button.svelte";
-
-    const PAGE_SIZES = [10, 25, 50, 100];
+    import Alert from "../../components/Alert.svelte";
+    import Pagination from "../../components/Pagination.svelte";
 
     let page = $state(1)
     let pageSize = $state(25)
@@ -12,9 +11,6 @@
     let hasMore = $state(false)
     let loading = $state(false)
     let error = $state('')
-
-    // Index of the first row on this page, for the "Showing x–y" label.
-    let firstRow = $derived((page - 1) * pageSize + 1);
 
     $effect(() => {
         const p = page;
@@ -40,18 +36,13 @@
         return () => { stale = true; };
     });
 
-    function changePageSize(event: Event) {
-        pageSize = Number((event.currentTarget as HTMLSelectElement).value);
-        page = 1;
-    }
-
     function initials(c: clients.ClientListItem) {
         return `${c.first_name?.[0] ?? ''}${c.last_name?.[0] ?? ''}`.toUpperCase() || '?';
     }
 
     function statusClass(status: string) {
         const s = status?.toLowerCase() ?? '';
-        if (s.includes('inactive') || s.includes('deactivat')) {
+        if (s.includes('inactive') || s.includes('deactivated')) {
             return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
         }
         if (s.includes('suspend')) {
@@ -76,13 +67,7 @@
     </div>
 
     {#if error}
-        <div
-            role="alert"
-            class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700
-                   dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
-        >
-            {error}
-        </div>
+        <Alert>{error}</Alert>
     {/if}
 
     <div class="min-h-0 flex-1 overflow-auto rounded-lg border border-gray-200 dark:border-gray-800">
@@ -151,33 +136,5 @@
         </table>
     </div>
 
-    <div class="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
-        <label class="flex items-center gap-2">
-            Rows per page
-            <select
-                value={pageSize}
-                onchange={changePageSize}
-                disabled={loading}
-                class="rounded-md border border-gray-300 bg-white px-2 py-1 text-gray-900
-                       dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-            >
-                {#each PAGE_SIZES as size}
-                    <option value={size}>{size}</option>
-                {/each}
-            </select>
-        </label>
-
-        <div class="flex items-center gap-3">
-            {#if items.length > 0}
-                <span>Showing {firstRow}–{firstRow + items.length - 1}</span>
-            {/if}
-            <Button variant="secondary" onclick={() => page--} disabled={page === 1 || loading}>
-                Prev
-            </Button>
-            <span class="min-w-16 text-center">Page {page}</span>
-            <Button variant="secondary" onclick={() => page++} disabled={!hasMore || loading}>
-                Next
-            </Button>
-        </div>
-    </div>
+    <Pagination bind:page bind:pageSize {hasMore} count={items.length} {loading} />
 </div>
