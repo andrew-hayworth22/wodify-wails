@@ -18,6 +18,9 @@ func (a *App) ListClients(page, pageSize int) (clients.ClientListResponse, error
 			wodify.NewPaginationRequest(page, pageSize),
 			wodify.SortDescending(clients.ClientFieldID),
 		))
+		if err != nil {
+			return clients.ClientListResponse{}, err
+		}
 		return *resp, err
 	})
 	return resp, err
