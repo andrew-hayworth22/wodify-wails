@@ -43,6 +43,7 @@ go.work.sum
 !.vscode/settings.json
 *.swp
 *~
+.idea/
 
 # --- OS ------------------------------------------------------------------
 .DS_Store
