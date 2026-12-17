@@ -7,7 +7,7 @@
     import { mark } from "#lib/bench.ts";
 
     let page = $state(1)
-    let pageSize = $state(25)
+    let pageSize = $state(20)
 
     let items = $state<clients.ClientListItem[]>([]);
     let hasMore = $state(false)

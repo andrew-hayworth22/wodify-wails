@@ -21,7 +21,7 @@
         hasMore,
         count,
         loading = false,
-        pageSizes = [10, 25, 50, 100],
+        pageSizes = [20, 50, 100],
     }: Props = $props();
 
     // Index of the first row on this page.
