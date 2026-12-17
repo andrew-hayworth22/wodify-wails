@@ -14,10 +14,6 @@ export function GetConfig() {
   return window['go']['app']['App']['GetConfig']();
 }
 
-export function Greet(arg1, arg2) {
-  return window['go']['app']['App']['Greet'](arg1, arg2);
-}
-
 export function HasAPIToken() {
   return window['go']['app']['App']['HasAPIToken']();
 }

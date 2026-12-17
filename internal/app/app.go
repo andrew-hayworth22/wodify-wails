@@ -58,11 +58,3 @@ func (a *App) Startup(ctx context.Context) {
 	}
 	a.session = s
 }
-
-// Greet returns a greeting for the given name
-func (a *App) Greet(name string, err bool) (string, error) {
-	if err {
-		return "", fmt.Errorf("error")
-	}
-	return fmt.Sprintf("Hello %s, It's show time!", name), nil
-}

@@ -10,8 +10,6 @@ export function GetAccount():Promise<session.Account>;
 
 export function GetConfig():Promise<config.Config>;
 
-export function Greet(arg1:string,arg2:boolean):Promise<string>;
-
 export function HasAPIToken():Promise<boolean>;
 
 export function ListClients(arg1:number,arg2:number):Promise<clients.ClientListResponse>;
